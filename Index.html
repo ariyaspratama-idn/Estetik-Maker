@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Aesthetic Maker</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- EDITOR STYLE (TAMPILAN ADMIN) --- */
+        :root { --primary: #e056fd; --bg: #130f40; --card: #222f3e; --text: #fff; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0c0c16; color: white; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        
+        .editor-container { max-width: 600px; width: 100%; background: #1e1e2e; padding: 30px; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid #333; margin-bottom: 50px; }
+        h1 { text-align: center; color: var(--primary); margin: 0; font-weight: 300; letter-spacing: 1px; }
+        p.subtitle { text-align: center; color: #888; font-size: 0.8rem; margin-top: 5px; margin-bottom: 30px; }
+        
+        .form-group { margin-bottom: 25px; }
+        label { display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; }
+        input, textarea, select { width: 100%; padding: 12px; background: #2b2b3d; border: 1px solid #444; color: white; border-radius: 8px; box-sizing: border-box; outline: none; transition: 0.3s; font-family: inherit; }
+        input:focus, textarea:focus { border-color: var(--primary); background: #35354a; }
+
+        /* THEME SELECTOR GRID */
+        .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .theme-option { 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 15px; background: #2b2b3d; border-radius: 12px; cursor: pointer; 
+            border: 2px solid transparent; transition: 0.3s; 
+        }
+        .theme-option:hover { background: #35354a; transform: translateY(-2px); }
+        .theme-option.active { border-color: var(--primary); background: rgba(224, 86, 253, 0.1); }
+        .theme-icon { font-size: 24px; margin-bottom: 8px; }
+        .theme-name { font-size: 0.9rem; font-weight: 600; }
+
+        /* UPLOAD ZONE */
+        .drop-zone { border: 2px dashed #555; padding: 25px; text-align: center; border-radius: 12px; cursor: pointer; transition: 0.3s; background: rgba(255,255,255,0.03); }
+        .drop-zone:hover { border-color: var(--primary); background: rgba(224, 86, 253, 0.1); }
+        .file-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .file-item { position: relative; width: 70px; height: 70px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .file-item img, .file-item video { width: 100%; height: 100%; object-fit: cover; }
+        .remove-btn { position: absolute; top: 0; right: 0; background: rgba(0,0,0,0.7); color: white; border: none; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 10px; }
+
+        /* BUTTONS */
+        .btn-group { display: flex; gap: 10px; margin-top: 30px; }
+        button { flex: 1; padding: 15px; border: none; border-radius: 50px; font-weight: 600; cursor: pointer; font-size: 0.9rem; color: white; transition: transform 0.2s; letter-spacing: 0.5px; }
+        .btn-preview { background: #444; }
+        .btn-generate { background: linear-gradient(45deg, #be2edd, #e056fd); box-shadow: 0 5px 20px rgba(224, 86, 253, 0.4); }
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        /* PREVIEW OVERLAY */
+        #preview-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 9999; }
+        #preview-frame { width: 100%; height: 100%; border: none; }
+        .close-preview { position: fixed; top: 20px; right: 20px; background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); color: white; padding: 8px 20px; border-radius: 30px; cursor: pointer; border: 1px solid rgba(255,255,255,0.3); font-weight: bold; z-index: 10000; }
+        .loader { display: none; text-align: center; color: #888; font-size: 0.8rem; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="editor-container">
+        <h1>AESTHETIC MAKER</h1>
+        <p class="subtitle">Buat kejutan sinematik dengan pilihan tema</p>
+
+        <div class="form-group">
+            <label><i class="fas fa-palette"></i> 1. Pilih Tema Tampilan</label>
+            <div class="theme-grid">
+                <div class="theme-option active" onclick="selectTheme('dark')" data-theme="dark">
+                    <div class="theme-icon">🖤</div>
+                    <div class="theme-name">Dark Elegant</div>
+                </div>
+                <div class="theme-option" onclick="selectTheme('love')" data-theme="love">
+                    <div class="theme-icon">💝</div>
+                    <div class="theme-name">Pink Romantic</div>
+                </div>
+                <div class="theme-option" onclick="selectTheme('sky')" data-theme="sky">
+                    <div class="theme-icon">☁️</div>
+                    <div class="theme-name">Blue Sky</div>
+                </div>
+                <div class="theme-option" onclick="selectTheme('party')" data-theme="party">
+                    <div class="theme-icon">🎉</div>
+                    <div class="theme-name">Party Fun</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fas fa-pen"></i> 2. Judul & Pesan</label>
+            <input type="text" id="inp-title" placeholder="Contoh: Happy Birthday" value="Happy Birthday">
+            <div style="height: 10px;"></div>
+            <textarea id="inp-message" rows="4" placeholder="Tulis surat ucapan di sini..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fas fa-images"></i> 3. Upload Galeri</label>
+            <div class="drop-zone" id="drop-zone">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 24px; margin-bottom: 10px;"></i><br>
+                Klik untuk pilih Foto/Video
+                <input type="file" id="inp-files" multiple accept="image/*,video/*" style="display: none;">
+            </div>
+            <div class="file-list" id="file-list"></div>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fas fa-music"></i> 4. Musik & Pengaturan</label>
+            <input type="file" id="inp-music" accept="audio/*">
+            <div style="height: 10px;"></div>
+            <select id="inp-speed">
+                <option value="3000" selected>Kecepatan Normal (3 Detik)</option>
+                <option value="5000">Lambat / Romantis (5 Detik)</option>
+                <option value="2000">Cepat / Jedag Jedug (2 Detik)</option>
+            </select>
+        </div>
+
+        <div class="loader" id="loader"><i class="fas fa-spinner fa-spin"></i> Memproses media...</div>
+
+        <div class="btn-group">
+            <button class="btn-preview" onclick="runPreview()">👁️ Preview</button>
+            <button class="btn-generate" onclick="generateFile()">💾 Download File</button>
+        </div>
+    </div>
+
+    <div id="preview-overlay">
+        <button class="close-preview" onclick="closePreview()">✕ Tutup</button>
+        <iframe id="preview-frame"></iframe>
+    </div>
+
+    <script>
+        let currentTheme = 'dark';
+        let mediaFiles = [];
+        let musicData = null;
+
+        function selectTheme(t) {
+            currentTheme = t;
+            document.querySelectorAll('.theme-option').forEach(e => e.classList.remove('active'));
+            document.querySelector(`[data-theme="${t}"]`).classList.add('active');
+        }
+
+        /* --- LOGIC UPLOAD --- */
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('inp-files');
+        dropZone.onclick = () => fileInput.click();
+        
+        document.getElementById('inp-music').addEventListener('change', async (e) => {
+            if(e.target.files[0]) musicData = await toBase64(e.target.files[0]);
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            if(!files.length) return;
+            document.getElementById('loader').style.display = 'block';
+            for (let file of files) {
+                try {
+                    const base64 = await toBase64(file);
+                    mediaFiles.push({ type: file.type.startsWith('video') ? 'video' : 'image', data: base64 });
+                } catch (e) {}
+            }
+            renderThumbnails();
+            document.getElementById('loader').style.display = 'none';
+        });
+
+        function renderThumbnails() {
+            const list = document.getElementById('file-list');
+            list.innerHTML = '';
+            mediaFiles.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.innerHTML = `<img src="${item.type === 'video' ? 'https://via.placeholder.com/70/000000/FFFFFF?text=VIDEO' : item.data}"><button class="remove-btn" onclick="removeMedia(${index})">✕</button>`;
+                list.appendChild(div);
+            });
+        }
+        function removeMedia(i) { mediaFiles.splice(i, 1); renderThumbnails(); }
+        const toBase64 = file => new Promise((res, rej) => { const r = new FileReader(); r.readAsDataURL(file); r.onload = () => res(r.result); r.onerror = e => rej(e); });
+
+        /* --- LOGIC PEMBUATAN FILE (CORE) --- */
+        function getResultHTML(isExport = false) {
+            const title = document.getElementById('inp-title').value;
+            const message = document.getElementById('inp-message').value.replace(/\n/g, '<br>');
+            const speed = document.getElementById('inp-speed').value;
+            
+            // Konfigurasi Tema (Warna & Gaya)
+            const themes = {
+                dark: { bg: '#050505', text: '#d4af37', font: 'Playfair Display', icon: '👑', confetti: ['#d4af37', '#fff'] },
+                love: { bg: '#fff0f5', text: '#d63384', font: 'Dancing Script', icon: '💝', confetti: ['#ff7675', '#d63384'] },
+                sky:  { bg: '#87CEEB', text: '#fff', font: 'Fredoka One', icon: '🎈', confetti: ['#fff', '#81ecec'] },
+                party: { bg: '#2d3436', text: '#0984e3', font: 'Poppins', icon: '🎉', confetti: ['#fdcb6e', '#0984e3', '#ff7675'] }
+            };
+            const t = themes[currentTheme];
+
+            const scriptContent = `
+                <style>
+                    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600&family=Playfair+Display:ital,wght@1,500&family=Dancing+Script:wght@700&family=Fredoka+One&family=Poppins:wght@600&display=swap');
+                    
+                    body { 
+                        margin: 0; padding: 0; 
+                        background: ${t.bg}; 
+                        color: ${t.text === '#fff' ? '#fff' : '#444'}; 
+                        font-family: 'Montserrat', sans-serif; 
+                        height: 100vh; 
+                        overflow: hidden; 
+                        display: flex; 
+                        flex-direction: column; 
+                        align-items: center; 
+                        justify-content: center; 
+                        transition: background 0.5s;
+                    }
+
+                    /* 1. INTRO KADO */
+                    #intro { z-index: 100; text-align: center; cursor: pointer; animation: float 3s ease-in-out infinite; }
+                    .gift-icon { font-size: 80px; filter: drop-shadow(0 0 20px rgba(0,0,0,0.2)); }
+                    .tap-text { margin-top: 15px; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; font-weight: bold; color: ${t.text}; opacity: 0.8; }
+                    
+                    @keyframes float { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-15px);} }
+
+                    /* 2. AREA FOTO (AESTHETIC SIZE) */
+                    #stage { 
+                        position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+                        display: none; align-items: center; justify-content: center; 
+                    }
+                    
+                    .slide {
+                        position: absolute; opacity: 0; width: 100%; height: 100%;
+                        display: flex; align-items: center; justify-content: center;
+                        transition: opacity 1.5s ease-in-out;
+                    }
+                    .slide.active { opacity: 1; }
+
+                    .visual-content {
+                        max-width: 90%; max-height: 85%;
+                        border-radius: 20px;
+                        box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+                        object-fit: contain;
+                        transform: scale(1);
+                        transition: transform ${speed/1000 + 2}s ease-out; 
+                    }
+                    .slide.active .visual-content { transform: scale(1.05); }
+
+                    /* 3. SURAT (LETTER) */
+                    #letter {
+                        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+                        background: rgba(0,0,0,0.8);
+                        backdrop-filter: blur(8px);
+                        display: flex; flex-direction: column; align-items: center; justify-content: center;
+                        opacity: 0; pointer-events: none; transition: opacity 2s; z-index: 200;
+                    }
+                    #letter.show { opacity: 1; pointer-events: all; }
+
+                    .paper {
+                        background: rgba(255,255,255,0.95);
+                        padding: 40px 30px; border-radius: 15px;
+                        max-width: 80%; text-align: center;
+                        box-shadow: 0 0 50px rgba(255,255,255,0.2);
+                        transform: translateY(30px); transition: 1s;
+                    }
+                    #letter.show .paper { transform: translateY(0); }
+
+                    h1 { font-family: '${t.font}', serif; font-size: 2.2rem; color: ${t.text}; margin-bottom: 20px; }
+                    p { line-height: 1.8; font-size: 1rem; color: #333; font-weight: 500; font-family: 'Montserrat', sans-serif; }
+                    
+                    .btn-replay { margin-top: 30px; background: ${t.text}; color: white; border: none; padding: 12px 30px; border-radius: 50px; cursor: pointer; font-size: 14px; font-weight: bold; transition: 0.3s; }
+
+                </style>
+
+                <div id="intro" onclick="playShow()">
+                    <div class="gift-icon">${t.icon}</div>
+                    <div class="tap-text">Ketuk Untuk Membuka</div>
+                </div>
+
+                <div id="stage"></div>
+
+                <div id="letter">
+                    <div class="paper">
+                        <h1>${title}</h1>
+                        <p>${message}</p>
+                        <button class="btn-replay" onclick="location.reload()">Putar Ulang</button>
+                    </div>
+                </div>
+
+                ${musicData ? `<audio id="bgm" loop><source src="${musicData}" type="audio/mpeg"></audio>` : ''}
+
+                <script>
+                    const media = ${JSON.stringify(mediaFiles)};
+                    const speed = ${speed};
+                    const colors = ${JSON.stringify(t.confetti)};
+                    let idx = -1;
+                    let elements = [];
+
+                    function playShow() {
+                        const bgm = document.getElementById('bgm');
+                        if(bgm) bgm.play().catch(console.log);
+
+                        document.getElementById('intro').style.display = 'none';
+                        const stage = document.getElementById('stage');
+                        stage.style.display = 'flex';
+
+                        media.forEach(m => {
+                            const slide = document.createElement('div');
+                            slide.className = 'slide';
+                            let content;
+                            if(m.type === 'video') {
+                                content = document.createElement('video');
+                                content.src = m.data;
+                                content.loop = true; content.muted = false; content.playsInline = true;
+                            } else {
+                                content = document.createElement('img');
+                                content.src = m.data;
+                            }
+                            content.className = 'visual-content';
+                            slide.appendChild(content);
+                            stage.appendChild(slide);
+                            elements.push(slide);
+                        });
+
+                        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: colors });
+                        nextSlide();
+                    }
+
+                    function nextSlide() {
+                        if(idx >= 0 && idx < elements.length) {
+                            elements[idx].classList.remove('active');
+                            const prevVid = elements[idx].querySelector('video');
+                            if(prevVid) prevVid.pause();
+                        }
+                        idx++;
+                        if(idx < elements.length) {
+                            const current = elements[idx];
+                            current.classList.add('active');
+                            const vid = current.querySelector('video');
+                            if(vid) { vid.currentTime = 0; vid.play().catch(console.log); }
+                            setTimeout(nextSlide, speed);
+                        } else {
+                            setTimeout(() => {
+                                document.getElementById('letter').classList.add('show');
+                                confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 }, colors: colors });
+                            }, 1000);
+                        }
+                    }
+                <\/script>
+            `;
+
+            return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${title}</title><script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"><\/script>${scriptContent}</head><body></body></html>`;
+        }
+
+        /* --- PREVIEW & EXPORT HANDLER --- */
+        function runPreview() {
+            if(!mediaFiles.length) { alert("Upload foto dulu!"); return; }
+            const frame = document.getElementById('preview-frame');
+            document.getElementById('preview-overlay').style.display = 'block';
+            frame.contentWindow.document.open();
+            frame.contentWindow.document.write(getResultHTML(true));
+            frame.contentWindow.document.close();
+        }
+        function closePreview() {
+            document.getElementById('preview-overlay').style.display = 'none';
+            document.getElementById('preview-frame').src = "about:blank";
+        }
+        function generateFile() {
+            if(!mediaFiles.length) { alert("Upload foto dulu!"); return; }
+            const blob = new Blob([getResultHTML(true)], {type: 'text/html'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Hadiah-Spesial.html';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
